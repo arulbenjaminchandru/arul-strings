@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arul Strings</title>
+<meta name="claude:search" content="Arul Strings is an air instrument played with a webcam. You pinch your fingers in the air to draw glowing strings, then pluck them to play piano, veena, santoor or glass sounds in Carnatic ragas and Western scales. It also plays by touch or mouse and records video. It looks like a maroon silk sari with a gold temple border. Other names: air harp, hand tracking instrument, virtual harp, theremin.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a0820">
+<meta name="description" content="Draw strings in the air with your webcam and pluck them. Piano, veena, santoor and glass sounds in Carnatic ragas and Western scales.">
+<meta property="og:title" content="Arul Strings">
+<meta property="og:description" content="An instrument you play in thin air, with just a webcam.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://arulbenjaminchandru.github.io/arul-strings/">
+<meta property="og:image" content="https://arulbenjaminchandru.github.io/arul-strings/icon-512.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Madurai:wght@400;500;600;700&family=Rozha+One&display=swap">
+<style>
+/* Kanjivaram silk: maroon body, peacock pallu, turmeric thread. One palette in both themes. */
+:root{--silk:#7a0f33;--deep:#43071d;--peacock:#0a4f55;--pool:#073c41;--thread:#f6b51e;--cream:#fff1dc;--mist:#a9d6d3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--deep);color:var(--cream);font:16px/1.45 "Hind Madurai",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+claude-header{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 16px;background:var(--deep);--claude-color:var(--cream);--claude-background:transparent}
+h1{font:400 25px/1 "Rozha One",Georgia,serif;margin:0;padding-top:3px;white-space:nowrap}
+#status{flex:1;font-size:14px;color:#e6b9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#help-open{height:36px;padding:0 10px;border:0;background:none;font-size:15px;white-space:nowrap;border-radius:8px}
+#help-open:hover{background:var(--silk)}
+</style>
+<claude-header>
+  <h1>Arul Strings</h1>
+  <span id="status" role="status"></span>
+  <button id="help-open" type="button">How to play</button>
+</claude-header>
+
+<style>
+main{position:relative;background:#2b0412;display:grid;place-items:center;overflow:hidden}
+#stage{display:block;touch-action:none;background:var(--silk);cursor:crosshair;user-select:none;-webkit-user-select:none}
+#cam{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;bottom:0}
+#coach{position:absolute;left:50%;top:max(34px,7%);translate:-50% 0;margin:0;padding:7px 16px;max-width:calc(100% - 32px);background:var(--deep);border-radius:99px;font-size:17px;font-weight:500;text-align:center;pointer-events:none;transition:opacity .4s}
+#coach.off{opacity:0}
+#load{position:absolute;inset:auto 0 0;height:6px;background:var(--deep)}#load i{display:block;height:100%;width:0;background:var(--thread)}
+#rec-dot{position:absolute;right:16px;top:max(34px,7%);background:#d3122a;border-radius:99px;padding:5px 14px;font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+<main id="box">
+  <canvas id="stage" aria-label="Strings. Swipe across them to play, or press the number keys 1 to 0."></canvas>
+  <video id="cam" playsinline muted></video>
+  <p id="coach"></p>
+  <span id="rec-dot" hidden></span>
+  <div id="load" hidden><i></i></div>
+</main>
+
+<style>
+footer{position:relative;z-index:2;background:var(--peacock);padding:10px 16px 12px;display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;max-width:1240px;width:100%;margin-inline:auto}
+.row button{min-height:44px;padding:0 15px;border:0;border-radius:10px;background:var(--pool);font-weight:500;white-space:nowrap}
+.row button:hover{background:#052d31}
+.row button:disabled{opacity:.45;cursor:default}
+#camera{background:var(--thread);color:#3a0618;font-weight:700;flex:0 1 auto;padding-inline:20px}#camera:hover{background:#ffc94d}
+#camera[aria-pressed=true]{background:var(--cream)}
+#record[aria-pressed=true]{background:#d3122a}
+.seg{display:flex;background:var(--pool);border-radius:10px;padding:3px}
+.seg button{min-height:38px;border-radius:8px;background:none}
+.seg button[aria-pressed=true],#drone[aria-pressed=true],#more-open[aria-expanded=true]{background:var(--cream);color:#3a0618;font-weight:600}
+.pick{flex:1 1 150px;display:grid;font-size:13px;color:var(--mist);line-height:1.3}
+.pick select{height:44px;margin-top:2px;border:0;border-radius:10px;padding:0 34px 0 12px;font-size:16px;color:var(--cream);width:100%;text-overflow:ellipsis;appearance:none;background:var(--pool) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23f6b51e' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 13px center}
+.pick option{background:var(--pool)}
+#raga-pick{flex-grow:2}
+.tail{display:flex;gap:8px;align-self:end}
+#more{position:absolute;right:0;bottom:100%;width:min(620px,100%);max-height:min(60dvh,440px);overflow:auto;background:var(--peacock);border-radius:16px 16px 0 0;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 18px;align-items:end}
+#more .pick{flex:none}#full{min-height:44px;border:0;border-radius:10px;background:var(--pool);font-weight:500}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--thread)}
+.tick{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}.tick input{width:22px;height:22px;accent-color:var(--thread)}
+@media(max-width:640px){footer{padding:8px 12px 10px;gap:8px}.row{gap:6px}.row button{padding-inline:12px}#tools>*{flex-grow:1}#camera{flex:3 1 55%}#record{flex:1 1 30%}.seg button{flex:1}.row>.pick,#raga-pick{flex:1 1 40%}.tail{flex:1 1 40%}.tail button{flex:1;padding-inline:8px}h1{font-size:22px}#coach{font-size:16px}}
+@media(max-height:560px){footer{gap:6px;padding-block:6px}}
+</style>
+<footer>
+  <div class="row" id="tools">
+    <button id="camera" type="button" aria-pressed="false">Start camera</button>
+    <button id="record" type="button" aria-pressed="false">Record</button>
+    <div class="seg" role="group" aria-label="What touch and mouse do">
+      <button id="mode-play" type="button" aria-pressed="true">Play</button>
+      <button id="mode-draw" type="button" aria-pressed="false">Draw</button>
+    </div>
+    <button id="undo" type="button">Undo</button>
+    <button id="clear" type="button">Clear</button>
+    <button id="hear" type="button" aria-label="Listen to the raga">Listen</button>
+  </div>
+  <div class="row">
+    <label class="pick">Sound<select id="voice"><option value="veena">Veena</option><option value="piano">Grand piano</option><option value="santoor">Santoor</option><option value="glass">Glass bells</option></select></label>
+    <label class="pick" id="raga-pick">Raga or scale<select id="scale"></select></label>
+    <label class="pick">Strings<select id="layout"><option value="harp">Harp</option><option value="hands">Two hands</option><option value="empty">Empty, I’ll draw</option><option value="custom" hidden>My own</option></select></label>
+    <div class="tail"><button id="drone" type="button" aria-pressed="false">Tambura</button><button id="more-open" type="button" aria-expanded="false" aria-controls="more">More</button></div>
+  </div>
+  <div id="more" hidden>
+    <label class="pick">Volume<input id="volume" type="range" min="0" max="1" step=".01"></label>
+    <label class="pick">Pluck sensitivity<input id="sens" type="range" min=".4" max="2.5" step=".05"></label>
+    <label class="pick">Camera picture brightness<input id="dim" type="range" min="0" max="1" step=".01"></label>
+    <label class="pick">Sa (key)<select id="key"></select></label>
+    <label class="pick">Octave<select id="octave"><option value="-1">One lower</option><option value="0">Middle</option><option value="1">One higher</option></select></label>
+    <label class="pick">Note names<select id="names"><option value="swara">Swaras (S R G M P D N)</option><option value="note">Letters (C D E F G A B)</option><option value="none">Hidden</option></select></label>
+    <label class="pick">Picture shape<select id="frame"><option value="fit">Fill the screen</option><option value="reel">Reel 9:16</option><option value="square">Square 1:1</option><option value="wide">Wide 16:9</option></select></label>
+    <label class="tick"><input id="points" type="checkbox">Show hand points</label>
+    <button id="full" type="button" hidden>Full screen</button>
+  </div>
+</footer>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;background:var(--cream);color:#33101c;color-scheme:light;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto}
+dialog::backdrop{background:#2b0412cc}
+.sheet{padding:22px 24px 24px}
+.sheet h2{font:400 32px/1.05 "Rozha One",Georgia,serif;margin:0 0 14px;color:var(--silk)}
+.sheet dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;margin:0}
+.sheet dt{font-weight:700;color:var(--silk)}.sheet dd{margin:0}
+.sheet p{margin:14px 0 0}.sheet small{display:block;margin-top:14px;font-size:14px;color:#6b3a48}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.acts button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#efd5bd;color:#33101c;font-weight:600}.acts .go{background:var(--silk);color:var(--cream)}
+#take video{display:block;width:100%;max-height:56dvh;background:#000;border-radius:10px}
+#take :focus-visible,#help :focus-visible{outline-color:var(--silk)}
+@media(max-width:480px){.sheet dl{grid-template-columns:1fr;gap:2px}.sheet dd{margin-bottom:10px}}
+</style>
+<dialog id="help" aria-labelledby="help-t"><div class="sheet">
+  <h2 id="help-t">How to play</h2>
+  <dl>
+    <dt>Set up</dt><dd>Press Start camera and sit about an arm’s length away, both hands in view, with light on your hands.</dd>
+    <dt>Draw</dt><dd>Pinch thumb, index and middle finger together, pull sideways, and let go. That is a string.</dd>
+    <dt>Pluck</dt><dd>Flick a straight finger across a string. Faster is louder.</dd>
+    <dt>Bend</dt><dd>Pinch either end and stretch while it rings. Longer is lower: twice the length is one octave down.</dd>
+    <dt>Move</dt><dd>Pinch a string in the middle to carry it.</dd>
+    <dt>Remove</dt><dd>Push its two ends together and let go.</dd>
+    <dt>No camera</dt><dd>On Play, swipe across strings with fingers or a mouse. On Draw, drag to make, stretch and move them. Keys 1 to 0 also pluck.</dd>
+  </dl>
+  <p>Your camera picture stays on this device. It is never uploaded.</p>
+  <small>Hand tracking: Google MediaPipe (Apache 2.0). Piano: Salamander Grand Piano by Alexander Holm (CC BY 3.0), trimmed. The idea follows Air String by @alapanxart, which credits @yurii17k.</small>
+  <div class="acts"><button class="go" id="help-close" type="button">Close</button></div>
+</div></dialog>
+<dialog id="take" aria-labelledby="take-t"><div class="sheet">
+  <h2 id="take-t">Your recording</h2>
+  <video id="take-v" controls playsinline></video>
+  <p id="take-note" role="status" hidden></p>
+  <div class="acts"><button class="go" id="take-save" type="button">Save video</button><button id="take-close" type="button">Discard</button></div>
+</div></dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
